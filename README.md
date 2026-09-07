@@ -2,7 +2,7 @@
 
 Professional quotes in 60 seconds. Local-first PWA. No accounts.
 
-Live: **https://quoteeasy.softwareforge.uk**  
+Live: **https://quoteeasy-five.vercel.app** (custom domain: https://quoteeasy.softwareforge.uk)  
 GitHub: [Bell8571/QuoteEasy](https://github.com/Bell8571/QuoteEasy)
 
 Built by **BellCorporateLabs** · Part of **SoftwareForge**. Companion to [InvoiceEasy](https://invoiceeasy.softwareforge.uk).

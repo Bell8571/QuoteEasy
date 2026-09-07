@@ -1,8 +1,9 @@
 # QuoteEasy — Deployment
 
-**App:** https://quoteeasy.softwareforge.uk  
+**App (custom domain):** https://quoteeasy.softwareforge.uk  
+**App (live now):** https://quoteeasy-five.vercel.app  
 **GitHub:** [Bell8571/QuoteEasy](https://github.com/Bell8571/QuoteEasy)  
-**Vercel project:** `quoteeasy`
+**Vercel project:** `quoteeasy` (`prj_vnJjmRhztVhoIWVVzkKrieuoTEkv`)
 
 Same domain family as InvoiceEasy. Apex `softwareforge.uk` stays off this project.
 
@@ -21,11 +22,18 @@ Import `Bell8571/QuoteEasy`. [vercel.json](vercel.json) sets build + `dist` outp
 
 ## Cloudflare DNS
 
-| Type | Name | Value | Proxy |
-|------|------|-------|-------|
-| CNAME | `quoteeasy` | *(Vercel CNAME target)* | DNS only (grey cloud) |
+Vercel is attached and waiting on one DNS record (same pattern as `invoiceeasy`):
 
-Do not proxy (orange cloud). Vercel needs to see the CNAME to issue HTTPS.
+| Type | Name | Target | Proxy |
+|------|------|--------|-------|
+| CNAME | `quoteeasy` | `9ac9cc978515f0dd.vercel-dns-017.com` | **DNS only** (grey cloud) |
+
+Do not orange-cloud proxy. Vercel must see the CNAME to finish HTTPS.
+
+One-click (Cloudflare Domain Connect):  
+https://vercel.com/api/v9/projects/prj_vnJjmRhztVhoIWVVzkKrieuoTEkv/domains/quoteeasy.softwareforge.uk/domain-connect/apply?teamId=team_vYlFHvMSVvmIlx3FJUfuSsag
+
+Or Cloudflare dashboard → `softwareforge.uk` → DNS → Add record → paste the row above.
 
 Verify:
 
