@@ -15,6 +15,11 @@ Checkout URL in the app:
 https://dallasbelle.gumroad.com/l/quoteeasy?wanted=true
 ```
 
+Buyers receive:
+
+- `QuoteEasy-1.0.0-web.zip` — production web build
+- `GETTING-STARTED.txt` — live app URL and license steps
+
 In Gumroad → product → Content, insert a **License key** block so buyers get a key on the receipt. Then they paste it in QuoteEasy **Settings → License**.
 
 ## App behaviour

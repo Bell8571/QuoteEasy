@@ -1,0 +1,22 @@
+QuoteEasy 1.0.0
+BellCorporateLabs · SoftwareForge
+
+LIVE APP
+https://quoteeasy-five.vercel.app
+
+BUY / CHECKOUT
+https://dallasbelle.gumroad.com/l/quoteeasy?wanted=true
+
+ACTIVATE YOUR LICENSE
+1. Open the live app (or unzip QuoteEasy-1.0.0-web.zip and serve the folder).
+2. Go to Settings → License.
+3. Paste the license key from your Gumroad receipt.
+4. Click Activate.
+
+Demo mode allows 5 quotes and watermarks PDFs until a key is activated.
+
+SELF-HOST THE WEB BUILD
+Unzip QuoteEasy-1.0.0-web.zip and serve the folder with any static host
+(or: npx --yes serve .). Opening index.html directly as a file may not work.
+
+Support: dallasbell1982@gmail.com
