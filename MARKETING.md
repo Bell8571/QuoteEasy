@@ -1,6 +1,6 @@
 # QuoteEasy
 
-**Professional quotes in 60 seconds.** Local-first. No accounts. No subscription.
+**Professional quotes in 60 seconds.** Local-first. One-time Gumroad license. No subscription.
 
 ## Who it is for
 
@@ -20,6 +20,10 @@ Your data never leaves the browser unless you export it.
 
 Pairs with **InvoiceEasy** (invoices). QuoteEasy is the step before the invoice.
 
-**App:** https://quoteeasy.softwareforge.uk
+**App:** https://quoteeasy-five.vercel.app  
+**Custom domain:** https://quoteeasy.softwareforge.uk  
+**Buy:** https://dallasbelle.gumroad.com/l/quoteeasy?wanted=true
+
+After checkout, paste the Gumroad license key in **Settings → License**.
 
 Built by **BellCorporateLabs** · SoftwareForge

@@ -1,7 +1,9 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { AppSettings, LineItem, Quote } from '../types'
+import { FREE_QUOTE_LIMIT } from '../types'
 import { addDaysISO, generateQuoteNumber, newId, todayISO } from '../lib/format'
+import { useSettingsStore } from './useSettingsStore'
 
 function emptyItem(): LineItem {
   return { id: newId(), description: '', qty: 1, rate: 0 }
@@ -29,7 +31,7 @@ function buildQuote(settings: AppSettings, partial?: Partial<Quote>): Quote {
 interface QuoteState {
   quotes: Quote[]
   seeded: boolean
-  createQuote: (settings: AppSettings) => Quote
+  createQuote: (settings: AppSettings) => Quote | null
   updateQuote: (id: string, partial: Partial<Quote>) => void
   updateItem: (quoteId: string, itemId: string, partial: Partial<LineItem>) => void
   addItem: (quoteId: string) => void
@@ -46,6 +48,9 @@ export const useQuoteStore = create<QuoteState>()(
       seeded: false,
 
       createQuote: (settings) => {
+        if (!useSettingsStore.getState().isLicensed && get().quotes.length >= FREE_QUOTE_LIMIT) {
+          return null
+        }
         const quote = buildQuote(settings)
         set((state) => ({ quotes: [quote, ...state.quotes] }))
         return quote

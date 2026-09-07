@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Download, Upload } from 'lucide-react'
 import { useSettingsStore } from '../stores/useSettingsStore'
-import { CURRENCIES } from '../config'
+import { CURRENCIES, STORE_PRICE } from '../config'
 import { MAX_LOGO_BYTES } from '../lib/backup'
+import { activateLicense } from '../lib/license'
+import BuyLicenseButton from './BuyLicenseButton'
 
 interface SettingsPanelProps {
   onExport: () => void
@@ -13,6 +15,9 @@ export default function SettingsPanel({ onExport, onImport }: SettingsPanelProps
   const settings = useSettingsStore()
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [licenseInput, setLicenseInput] = useState('')
+  const [licenseMessage, setLicenseMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
+  const [licenseLoading, setLicenseLoading] = useState(false)
   const [form, setForm] = useState({
     businessName: settings.businessName,
     email: settings.email,
@@ -50,6 +55,30 @@ export default function SettingsPanel({ onExport, onImport }: SettingsPanelProps
     })
     setError(null)
     flash()
+  }
+
+  const handleActivateLicense = async () => {
+    setLicenseLoading(true)
+    setLicenseMessage(null)
+    try {
+      const result = await activateLicense(licenseInput)
+      setLicenseMessage({ type: result.valid ? 'ok' : 'err', text: result.message })
+      if (result.valid && result.key) {
+        settings.setLicense(true, result.key, {
+          instanceId: result.instanceId ?? null,
+          source: result.source ?? null,
+        })
+        setLicenseInput('')
+      }
+    } finally {
+      setLicenseLoading(false)
+    }
+  }
+
+  const deactivateLicense = () => {
+    if (!confirm('Remove license from this device?')) return
+    settings.setLicense(false, null)
+    setLicenseMessage({ type: 'ok', text: 'License removed. Running in demo mode.' })
   }
 
   const handleLogo = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -212,6 +241,53 @@ export default function SettingsPanel({ onExport, onImport }: SettingsPanelProps
           {saved ? 'Saved' : 'Save settings'}
         </button>
         {error && <p className="text-sm text-rose-300">{error}</p>}
+      </div>
+
+      <div className="card p-6 space-y-3">
+        <div className="font-medium">License</div>
+        {settings.isLicensed ? (
+          <div>
+            <div className="text-emerald-400 mb-2">Licensed — thank you for supporting QuoteEasy.</div>
+            {settings.licenseSource && (
+              <div className="text-xs text-slate-500 mb-2">
+                Source: {settings.licenseSource === 'gumroad' ? 'Gumroad' : 'Local'}
+              </div>
+            )}
+            {settings.licenseKey && (
+              <div className="text-xs font-mono text-slate-500 mb-3 break-all">{settings.licenseKey}</div>
+            )}
+            <button onClick={deactivateLicense} className="btn btn-secondary text-sm">
+              Remove license
+            </button>
+          </div>
+        ) : (
+          <div>
+            <div className="text-amber-400 mb-2">Demo mode — 5 quotes, PDF watermark</div>
+            <p className="text-sm text-slate-400 mb-3">
+              Buy once ({STORE_PRICE} lifetime) on Gumroad, then paste the license key from your receipt.
+            </p>
+            <div className="mb-4">
+              <BuyLicenseButton />
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={licenseInput}
+                onChange={(e) => setLicenseInput(e.target.value)}
+                placeholder="Gumroad key or QE-XXXX-XXXX-XXXX"
+                className="field flex-1 font-mono"
+              />
+              <button onClick={handleActivateLicense} disabled={licenseLoading} className="btn btn-primary shrink-0">
+                {licenseLoading ? 'Checking…' : 'Activate'}
+              </button>
+            </div>
+            {licenseMessage && (
+              <div className={`text-xs mt-2 ${licenseMessage.type === 'ok' ? 'text-emerald-400' : 'text-rose-300'}`}>
+                {licenseMessage.text}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="card p-6 space-y-3">

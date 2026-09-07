@@ -139,5 +139,15 @@ export async function generateQuotePDF(quote: Quote, settings: AppSettings): Pro
     doc.text(noteLines, margin, y)
   }
 
+  if (!settings.isLicensed) {
+    doc.setFont('helvetica', 'bold')
+    doc.setFontSize(48)
+    doc.setTextColor(230, 230, 230)
+    doc.text('DEMO — QuoteEasy', 120, 400, { angle: 35 })
+    doc.setFontSize(9)
+    doc.setTextColor(150, 150, 150)
+    doc.text('Unlicensed — purchase QuoteEasy Lifetime to remove this watermark', margin, 740)
+  }
+
   doc.save(`${quote.number.replace(/[^a-zA-Z0-9-_]/g, '_')}.pdf`)
 }

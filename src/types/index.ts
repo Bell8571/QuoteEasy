@@ -23,6 +23,8 @@ export interface Quote {
   currency: string
 }
 
+export type LicenseSource = 'local' | 'gumroad'
+
 export interface AppSettings {
   businessName: string
   email: string
@@ -37,7 +39,14 @@ export interface AppSettings {
   defaultNotes: string
   quoteNumberPrefix: string
   nextQuoteNumber: number
+  isLicensed: boolean
+  licenseKey: string | null
+  licensedAt: string | null
+  licenseInstanceId: string | null
+  licenseSource: LicenseSource | null
 }
+
+export const FREE_QUOTE_LIMIT = 5
 
 export interface BackupData {
   version: number

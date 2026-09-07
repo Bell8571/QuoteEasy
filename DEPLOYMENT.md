@@ -35,6 +35,17 @@ https://vercel.com/api/v9/projects/prj_vnJjmRhztVhoIWVVzkKrieuoTEkv/domains/quot
 
 Or Cloudflare dashboard → `softwareforge.uk` → DNS → Add record → paste the row above.
 
+## Gumroad env (Vercel)
+
+| Key | Value |
+|-----|--------|
+| `VITE_GUMROAD_STORE_URL` | `https://dallasbelle.gumroad.com/l/quoteeasy?wanted=true` |
+| `VITE_GUMROAD_PRODUCT_ID` | *(from Gumroad Content tab after the product exists)* |
+| `VITE_STORE_PRICE` | `$14.99` |
+| `VITE_STORE_PRODUCT_NAME` | `QuoteEasy Lifetime` |
+
+See [GUMROAD.md](GUMROAD.md). Env vars are baked in at build time — redeploy after changing them.
+
 Verify:
 
 ```powershell

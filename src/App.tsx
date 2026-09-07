@@ -8,6 +8,9 @@ import { useQuoteStore } from './stores/useQuoteStore'
 import { settingsSnapshot, useSettingsStore } from './stores/useSettingsStore'
 import { downloadBackup, validateBackupFileSize, validateBackupPayload } from './lib/backup'
 import { COMPANY_NAME, PRIVACY_POLICY_URL, SECURITY_POLICY_URL } from './config'
+import { FREE_QUOTE_LIMIT } from './types'
+import { revalidateStoredLicense } from './lib/license'
+import BuyLicenseButton from './components/BuyLicenseButton'
 import type { Quote } from './types'
 
 type View = 'list' | 'editor' | 'preview' | 'settings'
@@ -27,6 +30,8 @@ export default function App() {
   const replaceAll = useQuoteStore((s) => s.replaceAll)
   const incrementQuoteNumber = useSettingsStore((s) => s.incrementQuoteNumber)
   const replaceSettings = useSettingsStore((s) => s.replace)
+  const isLicensed = useSettingsStore((s) => s.isLicensed)
+  const setLicense = useSettingsStore((s) => s.setLicense)
 
   const activeQuote = quotes.find((q) => q.id === activeId) ?? null
 
@@ -53,8 +58,27 @@ export default function App() {
     }
   }, [view, activeQuote])
 
+  useEffect(() => {
+    const settings = useSettingsStore.getState()
+    if (!settings.isLicensed || !settings.licenseKey) return
+    if (settings.licenseSource !== 'gumroad') return
+    revalidateStoredLicense(settings.licenseKey, settings.licenseInstanceId, settings.licenseSource).then(
+      (result) => {
+        if (!result.valid) {
+          setLicense(false, null)
+          showToast(result.message || 'License is no longer valid.')
+        }
+      }
+    )
+  }, [setLicense, showToast])
+
   const handleNew = () => {
     const quote = createQuote(settingsSnapshot())
+    if (!quote) {
+      showToast(`Demo limit reached (${FREE_QUOTE_LIMIT} quotes). Activate a license in Settings.`)
+      setView('settings')
+      return
+    }
     incrementQuoteNumber()
     setActiveId(quote.id)
     setView('editor')
@@ -182,6 +206,16 @@ export default function App() {
         <header className="h-14 border-b border-slate-800 px-4 sm:px-5 flex items-center justify-between bg-[#0b1120] gap-2">
           <div className="font-medium text-lg tracking-tight truncate">{titles[view]}</div>
           <div className="flex items-center gap-2">
+            {!isLicensed && (
+              <>
+                <div className="hidden sm:block px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 text-xs font-medium border border-amber-500/20">
+                  DEMO
+                </div>
+                <div className="hidden md:block">
+                  <BuyLicenseButton variant="secondary" />
+                </div>
+              </>
+            )}
             <button onClick={handleExport} className="btn btn-secondary text-sm hidden md:inline-flex">
               <Download className="w-4 h-4" /> Export
             </button>

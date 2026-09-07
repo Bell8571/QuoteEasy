@@ -26,6 +26,16 @@ npm run build
 
 Output is `dist/`. Vercel is preconfigured (`vercel.json`).
 
+## Gumroad
+
+Buy button opens `https://dallasbelle.gumroad.com/l/quoteeasy?wanted=true`.  
+Paste the receipt key in **Settings → License**. See [GUMROAD.md](GUMROAD.md).
+
+```
+VITE_GUMROAD_STORE_URL=https://dallasbelle.gumroad.com/l/quoteeasy?wanted=true
+VITE_GUMROAD_PRODUCT_ID=           # from Gumroad Content tab
+```
+
 ## Data
 
 Quotes and settings stay in this browser (`localStorage`). Use **Settings → Backup** to download or restore JSON. Clearing site data deletes quotes.
