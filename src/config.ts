@@ -4,7 +4,8 @@ export const STORE_URL =
   import.meta.env.VITE_GUMROAD_STORE_URL ||
   'https://dallasbelle.gumroad.com/l/quoteeasy?wanted=true'
 
-export const GUMROAD_PRODUCT_ID = import.meta.env.VITE_GUMROAD_PRODUCT_ID || ''
+export const GUMROAD_PRODUCT_ID =
+  import.meta.env.VITE_GUMROAD_PRODUCT_ID || 'gSMo0BaLHXxch5d2YJrBFg=='
 
 export const GUMROAD_MAX_USES = 5
 
