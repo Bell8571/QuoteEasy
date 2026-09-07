@@ -211,9 +211,7 @@ export default function App() {
                 <div className="hidden sm:block px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 text-xs font-medium border border-amber-500/20">
                   DEMO
                 </div>
-                <div className="hidden md:block">
-                  <BuyLicenseButton variant="secondary" />
-                </div>
+                <BuyLicenseButton variant="secondary" className="!px-3 !py-2 text-xs sm:text-sm" />
               </>
             )}
             <button onClick={handleExport} className="btn btn-secondary text-sm hidden md:inline-flex">
