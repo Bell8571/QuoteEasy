@@ -1,4 +1,14 @@
 export const COMPANY_NAME = 'BellCorporateLabs'
+export const PRODUCT_NAME = 'QuoteEasy'
+
+export const MODULES = [
+  { id: 'quotes', label: 'Quotes' },
+  { id: 'customers', label: 'Customers' },
+  { id: 'exports', label: 'Exports' },
+  { id: 'templates', label: 'Templates' },
+] as const
+
+export type ModuleId = (typeof MODULES)[number]['id']
 
 export const STORE_URL =
   import.meta.env.VITE_GUMROAD_STORE_URL ||

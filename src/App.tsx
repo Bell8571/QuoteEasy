@@ -1,28 +1,34 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Download, FileText, Plus, Settings } from 'lucide-react'
+import { Download, FileText, LayoutTemplate, Plus, Users } from 'lucide-react'
 import QuotesList from './components/QuotesList'
 import QuoteEditor from './components/QuoteEditor'
 import QuotePreview from './components/QuotePreview'
 import SettingsPanel from './components/SettingsPanel'
+import CustomersModule from './components/CustomersModule'
+import ExportsModule from './components/ExportsModule'
 import { useQuoteStore } from './stores/useQuoteStore'
 import { settingsSnapshot, useSettingsStore } from './stores/useSettingsStore'
 import { downloadBackup, validateBackupFileSize, validateBackupPayload } from './lib/backup'
-import { COMPANY_NAME, PRIVACY_POLICY_URL, SECURITY_POLICY_URL } from './config'
+import { COMPANY_NAME, MODULES, PRIVACY_POLICY_URL, PRODUCT_NAME, SECURITY_POLICY_URL, type ModuleId } from './config'
+import { useCustomerStore } from './stores/useCustomerStore'
 import { FREE_QUOTE_LIMIT } from './types'
 import { revalidateStoredLicense } from './lib/license'
 import BuyLicenseButton from './components/BuyLicenseButton'
 import type { Quote } from './types'
 
-type View = 'list' | 'editor' | 'preview' | 'settings'
+type View = 'list' | 'editor' | 'preview' | ModuleId
 
-const nav: { view: View; label: string; icon: typeof FileText }[] = [
-  { view: 'list', label: 'Quotes', icon: FileText },
-  { view: 'settings', label: 'Settings', icon: Settings },
-]
+const ICONS = {
+  quotes: FileText,
+  customers: Users,
+  exports: Download,
+  templates: LayoutTemplate,
+} as const
 
 export default function App() {
-  const [view, setView] = useState<View>('list')
+  const [view, setView] = useState<View>('quotes')
   const [activeId, setActiveId] = useState<string | null>(null)
+  const [composeToken, setComposeToken] = useState(0)
   const [toast, setToast] = useState<string | null>(null)
 
   const quotes = useQuoteStore((s) => s.quotes)
@@ -53,8 +59,38 @@ export default function App() {
   }, [])
 
   useEffect(() => {
+    const linkCustomers = () => {
+      const quotes = useQuoteStore.getState().quotes
+      for (const quote of quotes) {
+        if (quote.customerId || !quote.clientName.trim()) continue
+        const customers = useCustomerStore.getState().customers
+        const match = customers.find(
+          (customer) =>
+            customer.name.trim().toLowerCase() === quote.clientName.trim().toLowerCase() &&
+            customer.email.trim().toLowerCase() === quote.clientEmail.trim().toLowerCase()
+        )
+        const customer =
+          match ??
+          useCustomerStore.getState().addCustomer({
+            name: quote.clientName.trim(),
+            email: quote.clientEmail.trim(),
+            phone: '',
+            address: '',
+            notes: '',
+          })
+        useQuoteStore.getState().updateQuote(quote.id, { customerId: customer.id })
+      }
+    }
+    if (useQuoteStore.persist.hasHydrated() && useCustomerStore.persist.hasHydrated()) linkCustomers()
+    const unsub = useQuoteStore.persist.onFinishHydration(() => {
+      if (useCustomerStore.persist.hasHydrated()) linkCustomers()
+    })
+    return unsub
+  }, [])
+
+  useEffect(() => {
     if ((view === 'editor' || view === 'preview') && !activeQuote) {
-      setView('list')
+      setView('quotes')
     }
   }, [view, activeQuote])
 
@@ -76,7 +112,7 @@ export default function App() {
     const quote = createQuote(settingsSnapshot())
     if (!quote) {
       showToast(`Demo limit reached (${FREE_QUOTE_LIMIT} quotes). Activate a license in Settings.`)
-      setView('settings')
+      setView('templates')
       return
     }
     incrementQuoteNumber()
@@ -90,7 +126,7 @@ export default function App() {
   }
 
   const handleExport = () => {
-    downloadBackup(useQuoteStore.getState().quotes, settingsSnapshot())
+    downloadBackup(useQuoteStore.getState().quotes, settingsSnapshot(), useCustomerStore.getState().customers)
     showToast('Backup downloaded.')
   }
 
@@ -115,9 +151,10 @@ export default function App() {
         }
         if (!confirm('Replace all quotes and settings on this device with the backup?')) return
         replaceAll(result.data.quotes)
+        if (result.data.customers) useCustomerStore.getState().replaceAll(result.data.customers)
         if (result.data.settings) replaceSettings({ ...settingsSnapshot(), ...result.data.settings })
         setActiveId(null)
-        setView('list')
+        setView('quotes')
         showToast('Backup restored.')
       } catch {
         showToast('Could not read that backup file.')
@@ -127,14 +164,31 @@ export default function App() {
   }
 
   const titles: Record<View, string> = {
+    quotes: 'Quotes',
     list: 'Quotes',
     editor: activeQuote?.number ?? 'Quote',
     preview: 'Preview',
-    settings: 'Settings',
+    customers: 'Customers',
+    exports: 'Exports',
+    templates: 'Templates',
+  }
+
+  const openModule = (next: ModuleId) => {
+    if (next !== 'quotes') setActiveId(null)
+    setView(next)
+  }
+
+  const onNew = () => {
+    if (view === 'customers') {
+      setComposeToken((n) => n + 1)
+      return
+    }
+    handleNew()
   }
 
   const content = () => {
     switch (view) {
+      case 'quotes':
       case 'list':
         return <QuotesList onNew={handleNew} onOpen={handleOpen} />
       case 'editor':
@@ -145,7 +199,7 @@ export default function App() {
             onPreview={() => setView('preview')}
             onBack={() => {
               setActiveId(null)
-              setView('list')
+              setView('quotes')
             }}
           />
         )
@@ -158,8 +212,12 @@ export default function App() {
             onToast={showToast}
           />
         )
-      case 'settings':
-        return <SettingsPanel onExport={handleExport} onImport={handleImport} />
+      case 'customers':
+        return <CustomersModule composeToken={composeToken} />
+      case 'exports':
+        return <ExportsModule onExport={handleExport} onImport={handleImport} />
+      case 'templates':
+        return <SettingsPanel />
     }
   }
 
@@ -172,26 +230,25 @@ export default function App() {
               <FileText className="w-4 h-4" />
             </div>
             <div>
-              <div className="font-semibold tracking-tight">QuoteEasy</div>
-              <div className="text-[10px] text-slate-500 -mt-0.5">Local-first quotes</div>
+              <div className="font-semibold tracking-tight">{PRODUCT_NAME}</div>
+              <div className="text-[10px] text-slate-500 -mt-0.5">Quotes · Customers · Exports · Templates</div>
             </div>
           </div>
         </div>
         <nav className="p-2 flex-1">
-          {nav.map((item) => {
-            const active = view === item.view || (item.view === 'list' && (view === 'editor' || view === 'preview'))
+          {MODULES.map((item) => {
+            const Icon = ICONS[item.id]
+            const active = view === item.id || (item.id === 'quotes' && (view === 'editor' || view === 'preview' || view === 'list'))
             return (
               <button
-                key={item.view}
-                onClick={() => {
-                  if (item.view === 'list') setActiveId(null)
-                  setView(item.view)
-                }}
+                key={item.id}
+                type="button"
+                onClick={() => openModule(item.id)}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm mb-1 ${
                   active ? 'bg-slate-800 text-white' : 'hover:bg-slate-800/60 text-slate-300'
                 }`}
               >
-                <item.icon className="w-4 h-4" />
+                <Icon className="w-4 h-4" />
                 {item.label}
               </button>
             )
@@ -214,13 +271,12 @@ export default function App() {
                 <BuyLicenseButton variant="secondary" className="!px-3 !py-2 text-xs sm:text-sm" />
               </>
             )}
-            <button onClick={handleExport} className="btn btn-secondary text-sm hidden md:inline-flex">
-              <Download className="w-4 h-4" /> Export
-            </button>
-            <button onClick={handleNew} className="btn btn-primary text-sm shrink-0">
-              <Plus className="w-4 h-4" />
-              <span>New</span>
-            </button>
+            {(view === 'quotes' || view === 'list' || view === 'editor' || view === 'preview' || view === 'customers') && (
+              <button onClick={onNew} className="btn btn-primary text-sm shrink-0">
+                <Plus className="w-4 h-4" />
+                <span>New</span>
+              </button>
+            )}
           </div>
         </header>
 
@@ -241,34 +297,21 @@ export default function App() {
       </div>
 
       <nav className="md:hidden fixed bottom-0 inset-x-0 border-t border-slate-800 bg-[#0b1120] flex">
-        <button
-          onClick={() => {
-            setActiveId(null)
-            setView('list')
-          }}
-          className={`flex-1 py-3 text-xs flex flex-col items-center gap-1 ${
-            view !== 'settings' ? 'text-white' : 'text-slate-400'
-          }`}
-        >
-          <FileText className="w-5 h-5" />
-          Quotes
-        </button>
-        <button
-          onClick={handleNew}
-          className="flex-1 py-3 text-xs flex flex-col items-center gap-1 text-indigo-300"
-        >
-          <Plus className="w-5 h-5" />
-          New
-        </button>
-        <button
-          onClick={() => setView('settings')}
-          className={`flex-1 py-3 text-xs flex flex-col items-center gap-1 ${
-            view === 'settings' ? 'text-white' : 'text-slate-400'
-          }`}
-        >
-          <Settings className="w-5 h-5" />
-          Settings
-        </button>
+        {MODULES.map((item) => {
+          const Icon = ICONS[item.id]
+          const active = view === item.id || (item.id === 'quotes' && (view === 'editor' || view === 'preview' || view === 'list'))
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => openModule(item.id)}
+              className={`flex-1 py-2.5 text-[10px] flex flex-col items-center gap-1 ${active ? 'text-white' : 'text-slate-400'}`}
+            >
+              <Icon className="w-4 h-4" />
+              {item.label}
+            </button>
+          )
+        })}
       </nav>
 
       {toast && (

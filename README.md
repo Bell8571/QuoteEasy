@@ -29,24 +29,33 @@ Output is `dist/`. Vercel is preconfigured (`vercel.json`).
 ## Gumroad
 
 Buy button opens `https://dallasbelle.gumroad.com/l/quoteeasy?wanted=true`.  
-Paste the receipt key in **Settings → License**. See [GUMROAD.md](GUMROAD.md).
+Paste the receipt key in **Templates → License**. See [GUMROAD.md](GUMROAD.md).
 
 ```
 VITE_GUMROAD_STORE_URL=https://dallasbelle.gumroad.com/l/quoteeasy?wanted=true
 VITE_GUMROAD_PRODUCT_ID=           # from Gumroad Content tab
 ```
 
+## Modules
+
+Same shell as BusinessForge. Quotes stay in this product.
+
+- **Quotes** — draft, send, and download a quote
+- **Customers** — people saved from quotes, plus anyone you add
+- **Exports** — download or restore a JSON backup
+- **Templates** — business profile, quote defaults, and the license key
+
 ## Data
 
-Quotes and settings stay in this browser (`localStorage`). Use **Settings → Backup** to download or restore JSON. Clearing site data deletes quotes.
+Quotes, customers, and settings stay in this browser (`localStorage`). Use **Exports** to download or restore JSON. Clearing site data deletes them.
 
 ## Layout
 
 ```
 src/
   App.tsx
-  components/     QuotesList, QuoteEditor, QuotePreview, SettingsPanel
-  stores/         settings + quotes (Zustand persist)
+  components/     Quotes, Customers, Exports, Templates
+  stores/         settings, quotes, customers
   lib/            calculations, pdf, backup, share message, format
   types/
 ```

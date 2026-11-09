@@ -1,6 +1,6 @@
-import type { AppSettings, BackupData, Quote } from '../types'
+import type { AppSettings, BackupData, Customer, Quote } from '../types'
 
-export const BACKUP_VERSION = 1
+export const BACKUP_VERSION = 2
 export const MAX_BACKUP_BYTES = 10 * 1024 * 1024
 export const MAX_LOGO_BYTES = 2 * 1024 * 1024
 
@@ -49,14 +49,24 @@ export function validateBackupPayload(
   if (obj.quotes.length > 10_000) {
     return { valid: false, message: 'Backup contains too many records.' }
   }
+  if (obj.customers != null && (!Array.isArray(obj.customers) || !obj.customers.every(isValidCustomer))) {
+    return { valid: false, message: 'Invalid customers data in backup.' }
+  }
   return { valid: true, data: data as BackupData }
 }
 
-export function downloadBackup(quotes: Quote[], settings: AppSettings): void {
+function isValidCustomer(value: unknown): value is Customer {
+  if (typeof value !== 'object' || value === null) return false
+  const row = value as Record<string, unknown>
+  return isString(row.id) && isString(row.name)
+}
+
+export function downloadBackup(quotes: Quote[], settings: AppSettings, customers: Customer[] = []): void {
   const payload: BackupData = {
     version: BACKUP_VERSION,
     exportedAt: new Date().toISOString(),
     quotes,
+    customers,
     settings,
   }
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })

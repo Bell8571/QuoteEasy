@@ -1,0 +1,5 @@
+{
+  "name": "QuoteEasy",
+  "version": "1.0.0",
+  "modules": ["Quotes", "Customers", "Exports", "Templates"]
+}

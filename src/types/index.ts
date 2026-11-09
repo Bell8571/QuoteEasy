@@ -8,6 +8,16 @@ export interface LineItem {
   rate: number
 }
 
+export interface Customer {
+  id: string
+  name: string
+  email: string
+  phone: string
+  address: string
+  notes: string
+  createdAt: string
+}
+
 export interface Quote {
   id: string
   number: string
@@ -15,6 +25,7 @@ export interface Quote {
   createdAt: string
   updatedAt: string
   validUntil: string
+  customerId?: string | null
   clientName: string
   clientEmail: string
   items: LineItem[]
@@ -52,5 +63,6 @@ export interface BackupData {
   version: number
   exportedAt: string
   quotes: Quote[]
+  customers?: Customer[]
   settings: AppSettings
 }

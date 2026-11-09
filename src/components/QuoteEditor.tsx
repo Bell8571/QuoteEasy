@@ -1,4 +1,5 @@
 import { Plus, Trash2 } from 'lucide-react'
+import { useCustomerStore } from '../stores/useCustomerStore'
 import { useQuoteStore } from '../stores/useQuoteStore'
 import { calculateQuoteTotals, lineAmount } from '../lib/calculations'
 import { EDITABLE_STATUSES, formatCurrency, STATUS_LABEL } from '../lib/format'
@@ -13,6 +14,8 @@ interface QuoteEditorProps {
 
 export default function QuoteEditor({ quote, onPreview, onBack }: QuoteEditorProps) {
   const { updateQuote, updateItem, addItem, removeItem } = useQuoteStore()
+  const customers = useCustomerStore((s) => s.customers)
+  const addCustomer = useCustomerStore((s) => s.addCustomer)
   const totals = calculateQuoteTotals(quote)
 
   return (
@@ -32,11 +35,33 @@ export default function QuoteEditor({ quote, onPreview, onBack }: QuoteEditorPro
 
       <div className="card p-4 sm:p-6 space-y-4">
         <div className="grid sm:grid-cols-2 gap-3">
+          <div className="sm:col-span-2">
+            <label className="label">Customer</label>
+            <select
+              className="field"
+              value={quote.customerId ?? ''}
+              onChange={(e) => {
+                const customer = customers.find((item) => item.id === e.target.value)
+                updateQuote(quote.id, {
+                  customerId: customer?.id ?? null,
+                  clientName: customer?.name ?? quote.clientName,
+                  clientEmail: customer?.email ?? quote.clientEmail,
+                })
+              }}
+            >
+              <option value="">No saved customer</option>
+              {customers.map((customer) => (
+                <option key={customer.id} value={customer.id}>
+                  {customer.name}
+                </option>
+              ))}
+            </select>
+          </div>
           <div>
             <label className="label">Client name</label>
             <input
               value={quote.clientName}
-              onChange={(e) => updateQuote(quote.id, { clientName: e.target.value })}
+              onChange={(e) => updateQuote(quote.id, { clientName: e.target.value, customerId: null })}
               className="field"
               placeholder="Studio, shop, or person"
             />
@@ -51,6 +76,26 @@ export default function QuoteEditor({ quote, onPreview, onBack }: QuoteEditorPro
               placeholder="optional"
             />
           </div>
+          {!quote.customerId && quote.clientName.trim() && (
+            <div className="sm:col-span-2">
+              <button
+                type="button"
+                className="text-sm text-indigo-400 hover:text-indigo-300"
+                onClick={() => {
+                  const customer = addCustomer({
+                    name: quote.clientName.trim(),
+                    email: quote.clientEmail,
+                    phone: '',
+                    address: '',
+                    notes: '',
+                  })
+                  updateQuote(quote.id, { customerId: customer.id })
+                }}
+              >
+                Save this name to Customers
+              </button>
+            </div>
+          )}
           <div>
             <label className="label">Valid until</label>
             <input

@@ -1,17 +1,11 @@
 import { useState } from 'react'
-import { Download, Upload } from 'lucide-react'
 import { useSettingsStore } from '../stores/useSettingsStore'
 import { CURRENCIES, STORE_PRICE } from '../config'
 import { MAX_LOGO_BYTES } from '../lib/backup'
 import { activateLicense } from '../lib/license'
 import BuyLicenseButton from './BuyLicenseButton'
 
-interface SettingsPanelProps {
-  onExport: () => void
-  onImport: () => void
-}
-
-export default function SettingsPanel({ onExport, onImport }: SettingsPanelProps) {
+export default function SettingsPanel() {
   const settings = useSettingsStore()
   const [saved, setSaved] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -99,7 +93,8 @@ export default function SettingsPanel({ onExport, onImport }: SettingsPanelProps
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
-      <h2 className="text-2xl font-semibold tracking-tight">Settings</h2>
+      <h2 className="text-2xl font-semibold tracking-tight">Templates</h2>
+      <p className="text-sm text-slate-400 -mt-4">Business profile, quote defaults, and the license key.</p>
 
       <div className="card p-6 space-y-3">
         <div className="font-medium">Business</div>
@@ -290,20 +285,6 @@ export default function SettingsPanel({ onExport, onImport }: SettingsPanelProps
         )}
       </div>
 
-      <div className="card p-6 space-y-3">
-        <div className="font-medium">Backup</div>
-        <p className="text-sm text-slate-400">
-          Quotes and settings live in this browser. Download a JSON backup, or restore one.
-        </p>
-        <div className="flex flex-wrap gap-2">
-          <button onClick={onExport} className="btn btn-secondary">
-            <Download className="w-4 h-4" /> Download backup
-          </button>
-          <button onClick={onImport} className="btn btn-secondary">
-            <Upload className="w-4 h-4" /> Restore backup
-          </button>
-        </div>
-      </div>
     </div>
   )
 }
