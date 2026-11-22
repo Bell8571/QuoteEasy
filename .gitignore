@@ -6,3 +6,8 @@ dist
 .verify
 release/*.zip
 
+# Environment files and keys
+.env
+.env.*
+!.env.example
+*.pem
