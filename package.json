@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "QuoteEasy — Professional quotes in 60 seconds. Local-first PWA. No accounts.",
   "author": "BellCorporateLabs",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "private": true,
   "type": "module",
   "scripts": {

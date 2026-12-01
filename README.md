@@ -59,3 +59,7 @@ src/
   lib/            calculations, pdf, backup, share message, format
   types/
 ```
+
+## License
+
+This software is proprietary. See [LICENSE](LICENSE) for the End-User License Agreement.
